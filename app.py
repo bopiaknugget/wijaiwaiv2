@@ -94,8 +94,12 @@ def display_assistant_message(content: str):
     think_text, answer = parse_think_content(content)
     if think_text:
         with st.expander("💭 ความคิด (Thinking)", expanded=False):
-            st.markdown(f'<div class="think-block">{think_text}</div>',
-                        unsafe_allow_html=True)
+            st.markdown(
+                '<div style="background-color:#f0f4f8;border-left:4px solid #90a4ae;'
+                'border-radius:6px;padding:8px 12px;color:#546e7a;'
+                f'font-style:italic;font-size:0.9em;white-space:pre-wrap;">{think_text}</div>',
+                unsafe_allow_html=True,
+            )
     st.write(answer)
 
 
@@ -161,6 +165,14 @@ def main():
         font-style: italic;
         font-size: 0.9em;
         white-space: pre-wrap;
+    }
+    .think-label {
+        font-size: 0.78em;
+        font-weight: 600;
+        color: #78909c;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
     }
     .section-header {
         font-size: 1.1rem;
@@ -655,10 +667,7 @@ def main():
                             st.caption("✏️ แก้ไขเอกสารแล้ว")
                         display_assistant_message(message["content"])
                         if "tokens" in message:
-                            st.caption(
-                                f"⏱️ {message['tokens']} tokens "
-                                f"| ฿{message['cost_thb']:.4f}"
-                            )
+                            st.caption(f"⏱️ {message['tokens']:,} tokens")
                         if "sources" in message:
                             with st.expander("📚 Sources"):
                                 for i, doc in enumerate(message["sources"], 1):

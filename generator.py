@@ -207,12 +207,18 @@ def generate_answer(query, retrieved_docs, chat_history=None, editor_content=Non
         raise ValueError(f"❌ Request failed: {e}")
 
     # ── Step 4: Parse structured response ─────────────────────────────────────
+    # Preserve <think> blocks from raw output before JSON extraction
+    think_blocks = _THINK_RE.findall(raw)
+    think_prefix = ''.join(think_blocks) if think_blocks else ''
+
     parsed = _extract_json(raw)
     if parsed is None:
         # Fallback: treat raw response as a plain chat reply
         response_text = _THINK_RE.sub('', raw).strip()
         if not has_context and not response_text.startswith("⚠️"):
             response_text = _PARAMETRIC_WARNING + "\n\n" + response_text
+        if think_prefix:
+            response_text = f"{think_prefix}\n\n{response_text}"
         return "chat", response_text, None, total_input, total_output
 
     action = str(parsed.get("action", "chat")).lower()
@@ -230,6 +236,10 @@ def generate_answer(query, retrieved_docs, chat_history=None, editor_content=Non
     # Python-level safety net: always prepend warning when no RAG context was available
     if not has_context and response_text and not response_text.startswith("⚠️"):
         response_text = _PARAMETRIC_WARNING + "\n\n" + response_text
+
+    # Prepend preserved <think> blocks to the response
+    if think_prefix:
+        response_text = f"{think_prefix}\n\n{response_text}"
 
     # edit action must deliver content; demote to chat otherwise
     if action == "edit" and not new_editor:
